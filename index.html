@@ -491,6 +491,36 @@
       border-radius: var(--radius); padding: 14px 18px; font-size: 15px; line-height: 1.6; margin-bottom: 24px;
     }
     .faltam-banner strong { color: #fff; }
+    /* Cartão do bônus (depois dos 14 dias) */
+    .bonus-card {
+      display: none; background: var(--bg2); border: 1px solid rgba(251,191,36,.45); border-radius: var(--radius);
+      padding: 22px 20px; margin-bottom: 24px;
+    }
+    .bonus-card h3 { font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .bonus-card .bonus-sub { font-size: 15px; color: #d1d5db; margin-bottom: 16px; line-height: 1.6; }
+    .passo { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.07); }
+    .passo-ico {
+      flex: 0 0 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; background: rgba(124,58,237,.25); color: var(--text);
+    }
+    .passo.ok .passo-ico { background: rgba(34,197,94,.25); color: #86efac; }
+    .passo-txt { flex: 1; min-width: 0; }
+    .passo-txt strong { display: block; font-size: 15px; color: var(--text); margin-bottom: 3px; }
+    .passo-txt small { display: block; font-size: 14px; color: #9ca3af; line-height: 1.55; }
+    .passo-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn-passo {
+      font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+      background: var(--purple, #7c3aed); color: #fff; border: none; border-radius: 999px; padding: 9px 16px;
+    }
+    .btn-passo.sec { background: transparent; border: 1px solid rgba(124,58,237,.6); color: var(--text); }
+    .btn-passo:disabled { opacity: .6; cursor: default; }
+    .bonus-erro { display: none; color: #f87171; font-size: 14px; margin-top: 10px; }
+    .modal-card textarea.campo-longo {
+      width: 100%; min-height: 160px; resize: vertical; font: inherit; font-size: 14px; color: var(--text); margin-bottom: 12px;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(124,58,237,.4); border-radius: 10px; padding: 10px 12px;
+    }
+    .modal-card .modal-erro { display: none; color: #f87171; font-size: 14px; margin: 0 0 12px; }
+    .ci-opts.nota .ci-opt { min-width: 40px; padding: 8px 0; text-align: center; }
     #reserva-aviso {
       display: none; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.4);
       color: #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin: 0 0 16px;
@@ -1613,6 +1643,9 @@
 
     <div id="board-faltam" class="faltam-banner"></div>
 
+    <!-- Bônus: aparece depois dos 14 dias (passos, bônus liberado, caderno) -->
+    <div id="bonus-card" class="bonus-card" aria-live="polite"></div>
+
     <div id="board-congrats" class="congrats-banner" style="display:none;">
       🏆 <strong>Parabéns, você chegou ao fim do DESAFIO 100!</strong><br>
       Foram mais de 100 frases com sentido. Você agora quebrou a barreira da trava, da insegurança, e mostrou que consegue pensar, escrever e se expressar em inglês com leveza. Agora você tem vocabulário, ritmo e estrutura.<br>
@@ -1757,7 +1790,8 @@
       🏆 <strong>Parabéns, você chegou ao fim do DESAFIO 100!</strong><br>
       Foram mais de 100 frases com sentido. Você agora quebrou a barreira da trava, da insegurança, e mostrou que consegue pensar, escrever e se expressar em inglês com leveza. Agora você tem vocabulário, ritmo e estrutura.<br>
       Mas essa é só a primeira engrenagem. O inglês já está em movimento. E tem muito mais pela frente. Continue praticando e reaproveitando o que aprendeu. O próximo degrau está te esperando.<br>
-      <strong>Nos vemos nos próximos desafios!</strong>
+      <strong>Nos vemos nos próximos desafios!</strong><br><br>
+      <a href="#/" class="back-to-board">🎁 Ver os passos pra liberar meu bônus →</a>
     </div>
 
     <!-- Mecânico Lion -->
@@ -1908,6 +1942,93 @@
     <p>Travou em alguma palavra ou expressão? Quer dizer algo em inglês mas ainda não sabe como? <strong>Manda pro Mecânico Lion!</strong></p>
     <p>Ele tá aí pra te ajudar a expandir seu vocabulário e ganhar mais confiança nas frases. Não precisa empacar — pede ajuda e segue firme. 💪</p>
     <button type="button" id="bridge-close" class="btn-submit">Bora pra Parte 2 🚀</button>
+  </div>
+</div>
+
+<!-- Encerramento: revisão final do Lion -->
+<div id="rev-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rev-titulo">
+  <div class="modal-card">
+    <h3 id="rev-titulo">🦁 Sua revisão final do Lion</h3>
+    <p>No Mecânico Lion, peça: <strong>"Agora me mostra a minha revisão final."</strong> Depois copie tudo o que ele mandar e cole aqui embaixo. É com ela que eu preparo o seu caderno de revisão.</p>
+    <textarea id="rev-texto" class="campo-longo" maxlength="20000" placeholder="Cole aqui a revisão final do Lion"></textarea>
+    <div id="rev-erro" class="modal-erro"></div>
+    <button type="button" id="rev-enviar" class="btn-submit">Enviar revisão</button>
+    <button type="button" class="ci-pular" data-fechar="rev-modal">Cancelar</button>
+  </div>
+</div>
+
+<!-- Encerramento: pesquisa final -->
+<div id="pesq-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pesq-titulo">
+  <div class="modal-card" style="max-height: calc(100vh - 40px); overflow-y: auto;">
+    <h3 id="pesq-titulo">📝 Pesquisa final</h3>
+    <div class="ci-q" data-campo="conseguiu" data-tipo="um">
+      <div class="ci-q-title">Você conseguiu o que queria nesses 14 dias?</div>
+      <div id="pesq-meta" style="font-size:14px;color:#9ca3af;margin:-4px 0 8px;"></div>
+      <div class="ci-opts">
+        <button type="button" class="ci-opt">Sim</button>
+        <button type="button" class="ci-opt">Em parte</button>
+        <button type="button" class="ci-opt">Ainda não</button>
+      </div>
+    </div>
+    <div class="ci-q" data-campo="melhorou" data-tipo="varios">
+      <div class="ci-q-title">O que mais melhorou no seu inglês? <span style="font-weight:400;color:#9ca3af;">(pode marcar várias)</span></div>
+      <div class="ci-opts">
+        <button type="button" class="ci-opt">Confiança pra falar</button>
+        <button type="button" class="ci-opt">Vocabulário</button>
+        <button type="button" class="ci-opt">Montar frases</button>
+        <button type="button" class="ci-opt">Perder o medo de errar</button>
+        <button type="button" class="ci-opt">Criar o hábito</button>
+      </div>
+    </div>
+    <div class="ci-q">
+      <label class="ci-q-title" for="pesq-situacao">Conta uma situação em que o que você aprendeu já te ajudou <span style="font-weight:400;color:#9ca3af;">(opcional)</span></label>
+      <textarea id="pesq-situacao" class="campo-longo" style="min-height:70px" maxlength="1000"></textarea>
+    </div>
+    <div class="ci-q" data-campo="ajudou" data-tipo="varios">
+      <div class="ci-q-title">O que mais te ajudou no desafio? <span style="font-weight:400;color:#9ca3af;">(pode marcar várias)</span></div>
+      <div class="ci-opts">
+        <button type="button" class="ci-opt">Oficinas</button>
+        <button type="button" class="ci-opt">Mecânico Lion</button>
+        <button type="button" class="ci-opt">Áudios</button>
+        <button type="button" class="ci-opt">Vídeos</button>
+        <button type="button" class="ci-opt">Contato com o Augusto</button>
+      </div>
+    </div>
+    <div class="ci-q" data-campo="nota" data-tipo="um">
+      <div class="ci-q-title">De 0 a 10, quanto você indicaria o D100 pra um amigo?</div>
+      <div class="ci-opts nota">
+        <button type="button" class="ci-opt">0</button><button type="button" class="ci-opt">1</button><button type="button" class="ci-opt">2</button>
+        <button type="button" class="ci-opt">3</button><button type="button" class="ci-opt">4</button><button type="button" class="ci-opt">5</button>
+        <button type="button" class="ci-opt">6</button><button type="button" class="ci-opt">7</button><button type="button" class="ci-opt">8</button>
+        <button type="button" class="ci-opt">9</button><button type="button" class="ci-opt">10</button>
+      </div>
+    </div>
+    <div class="ci-q">
+      <label class="ci-q-title" for="pesq-melhorar">O que poderia melhorar? <span style="font-weight:400;color:#9ca3af;">(opcional)</span></label>
+      <textarea id="pesq-melhorar" class="campo-longo" style="min-height:70px" maxlength="1000"></textarea>
+    </div>
+    <div id="pesq-erro" class="modal-erro"></div>
+    <button type="button" id="pesq-enviar" class="btn-submit">Enviar pesquisa</button>
+    <button type="button" class="ci-pular" data-fechar="pesq-modal">Cancelar</button>
+  </div>
+</div>
+
+<!-- Encerramento: depoimento (libera a Parte 2 do bônus) -->
+<div id="dep-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="dep-titulo">
+  <div class="modal-card">
+    <h3 id="dep-titulo">💬 Conta como foi o D100 pra você</h3>
+    <p>Escreva do seu jeito, com sinceridade: como você estava antes, como foi o desafio e como se sente agora.</p>
+    <textarea id="dep-texto" class="campo-longo" maxlength="3000" placeholder="Seu depoimento"></textarea>
+    <div class="ci-q" data-campo="autoriza" data-tipo="um">
+      <div class="ci-q-title">Posso compartilhar seu depoimento no Instagram?</div>
+      <div class="ci-opts">
+        <button type="button" class="ci-opt">Sim, pode</button>
+        <button type="button" class="ci-opt">Não, só pra você</button>
+      </div>
+    </div>
+    <div id="dep-erro" class="modal-erro"></div>
+    <button type="button" id="dep-enviar" class="btn-submit">Enviar e liberar a Parte 2</button>
+    <button type="button" class="ci-pular" data-fechar="dep-modal">Cancelar</button>
   </div>
 </div>
 
@@ -3641,6 +3762,179 @@ document.getElementById('onb-depois').addEventListener('click', () => {
 });
 
 /* ─────────────────────────────────────────────────────
+   ENCERRAMENTO / BÔNUS (depois dos 14 dias)
+   Passos: revisão final do Lion + pesquisa + DM (o Augusto confirma na planilha).
+   Os links do bônus só vêm da planilha, pra quem já liberou (nunca ficam neste arquivo).
+───────────────────────────────────────────────────── */
+let _enc = null;            // último status vindo da planilha
+let _encQuando = 0;
+let _encErro = false;
+
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function ehLink(t) { return /^https?:\/\/\S+$/i.test(String(t || '').trim()); }
+function dataBR(iso) { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}` : iso; }
+
+async function carregarEncerramento(forcar) {
+  if (!forcar && _enc && Date.now() - _encQuando < 20000) return;
+  try {
+    const j = await apiAluno('encerramento');
+    if (j && j.ok) { _enc = j; _encQuando = Date.now(); _encErro = false; }
+    else if (j && (j.erro === 'credenciais' || j.erro === 'inativo' || j.erro === 'expirado')) {
+      return doLogout(j.erro === 'credenciais' ? 'Sua sessão expirou. Entre de novo com seu e-mail e senha.' : loginMsg(j.erro));
+    } else { _encErro = true; }
+  } catch (e) { _encErro = true; }
+  renderBonus();
+}
+
+function renderBonus() {
+  const box = document.getElementById('bonus-card');
+  if (!_enc) {
+    box.innerHTML = _encErro
+      ? '<h3>🎁 Seu bônus</h3><p class="bonus-sub">Não consegui carregar agora. Abra o painel de novo em instantes.</p>'
+      : '<h3>🎁 Seu bônus</h3><p class="bonus-sub">Carregando…</p>';
+    return;
+  }
+  const e = _enc;
+  if (!e.liberado) {
+    const feitos = [e.revisao, e.pesquisa, e.dm === 'confirmada'].filter(Boolean).length;
+    const faltam = 3 - feitos;
+    const passo = (ok, n, titulo, texto, botoes) => `
+      <div class="passo${ok ? ' ok' : ''}">
+        <div class="passo-ico">${ok ? '✓' : n}</div>
+        <div class="passo-txt"><strong>${titulo}</strong><small>${texto}</small>${botoes ? `<div class="passo-btns">${botoes}</div>` : ''}</div>
+      </div>`;
+    let dmTexto, dmBotoes = '';
+    if (e.dm === 'confirmada') dmTexto = 'Conferi sua DM. Valeu! 🙌🏼';
+    else if (e.dm === 'avisada') dmTexto = 'Recebi seu aviso! Vou conferir sua DM e confirmar por aqui.';
+    else {
+      dmTexto = 'Mande todas as suas frases do desafio na DM do @leaodoingles. Depois toque em "Já mandei".';
+      dmBotoes = '<a class="btn-passo sec" href="https://instagram.com/leaodoingles" target="_blank" rel="noopener">Abrir o Instagram</a>' +
+                 '<button type="button" class="btn-passo" data-acao="dm">Já mandei</button>';
+    }
+    box.innerHTML = `
+      <h3>🎁 Seu bônus está quase liberado!</h3>
+      <p class="bonus-sub">${faltam === 1 ? 'Falta só 1 passo' : `Faltam ${faltam} passos`} (pode fazer na ordem que quiser):</p>
+      ${passo(e.revisao, 1, 'Colar a revisão final do Lion', e.revisao ? 'Recebida. É com ela que eu monto seu caderno de revisão.' : 'Peça ao Lion: "Agora me mostra a minha revisão final." Copie e cole aqui.',
+              e.revisao ? '' : '<button type="button" class="btn-passo" data-acao="revisao">Colar revisão</button>')}
+      ${passo(e.pesquisa, 2, 'Responder a pesquisa final', e.pesquisa ? 'Respondida. Obrigado!' : 'Leva uns 2 minutos.',
+              e.pesquisa ? '' : '<button type="button" class="btn-passo" data-acao="pesquisa">Responder</button>')}
+      ${passo(e.dm === 'confirmada', 3, 'Mandar suas frases na DM', dmTexto, dmBotoes)}
+      <div class="bonus-erro" id="bonus-erro"></div>`;
+    return;
+  }
+  // Liberado
+  const parte1 = e.parte1
+    ? `<a class="btn-passo" href="${esc(e.parte1)}" target="_blank" rel="noopener">Assistir a Parte 1 →</a>`
+    : '<small>A aula chega aqui em breve.</small>';
+  let parte2;
+  if (e.depoimento) parte2 = e.parte2
+    ? `<a class="btn-passo" href="${esc(e.parte2)}" target="_blank" rel="noopener">Assistir a Parte 2 →</a>`
+    : '<small>Depoimento recebido! A Parte 2 chega aqui em breve.</small>';
+  else parte2 = '<small>Conte como foi o D100 pra você e ganhe a Parte 2.</small><div class="passo-btns"><button type="button" class="btn-passo" data-acao="depoimento">Deixar meu depoimento</button></div>';
+  let caderno;
+  if (e.caderno) caderno = ehLink(e.caderno)
+    ? `<small>Chegou! 🎉</small><div class="passo-btns"><a class="btn-passo" href="${esc(e.caderno)}" target="_blank" rel="noopener">Abrir meu caderno →</a></div>`
+    : '<small>Seu caderno foi entregue! 🎉</small>';
+  else caderno = `<small>Estou preparando com as frases que você criou. Chega até <strong style="display:inline">${esc(dataBR(e.cadernoAte))}</strong>.</small>`;
+  box.innerHTML = `
+    <h3>🎉 Bônus liberado!</h3>
+    <p class="bonus-sub">Parabéns por completar o D100 do começo ao fim. 🙌🏼</p>
+    <div class="passo ok"><div class="passo-ico">🎬</div><div class="passo-txt"><strong>Análise de cena: Spider-Man (Parte 1)</strong>${parte1.startsWith('<a') ? `<div class="passo-btns">${parte1}</div>` : parte1}</div></div>
+    <div class="passo${e.depoimento ? ' ok' : ''}"><div class="passo-ico">🎬</div><div class="passo-txt"><strong>Análise de cena: Spider-Man (Parte 2)</strong>${parte2.startsWith('<a') ? `<div class="passo-btns">${parte2}</div>` : parte2}</div></div>
+    <div class="passo"><div class="passo-ico">📘</div><div class="passo-txt"><strong>Seu caderno de revisão</strong>${caderno}</div></div>
+    <div class="bonus-erro" id="bonus-erro"></div>`;
+}
+
+// Manda um passo pra planilha e redesenha o cartão com o status novo
+async function enviarPassoEncerramento(acao, dados, erroEl, botao, textoBotao) {
+  const msg = {
+    revisao_curta: 'Parece que a revisão ficou incompleta. Copie tudo o que o Lion mandou e cole de novo.',
+    pesquisa_incompleta: 'Responda as perguntas obrigatórias.',
+    depoimento_curto: 'Escreva um pouquinho mais (pelo menos uma frase).',
+    nao_concluiu: 'O bônus libera depois que os 14 dias forem enviados.',
+  };
+  if (botao) { botao.disabled = true; botao.textContent = 'Enviando…'; }
+  let j = null;
+  try { j = await apiAluno(acao, dados); } catch (e) { j = null; }
+  if (botao) { botao.disabled = false; botao.textContent = textoBotao; }
+  if (j && j.ok) { _enc = j; _encQuando = Date.now(); renderBonus(); return true; }
+  if (j && (j.erro === 'credenciais' || j.erro === 'inativo' || j.erro === 'expirado')) {
+    doLogout(j.erro === 'credenciais' ? 'Sua sessão expirou. Entre de novo com seu e-mail e senha.' : loginMsg(j.erro));
+    return false;
+  }
+  if (erroEl) { erroEl.textContent = (j && msg[j.erro]) || 'Não consegui enviar agora. Tente de novo em instantes.'; erroEl.style.display = 'block'; }
+  return false;
+}
+
+function abrirModal(id) {
+  const m = document.getElementById(id);
+  m.querySelectorAll('.modal-erro').forEach(el => { el.style.display = 'none'; });
+  m.classList.add('open');
+}
+function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => fecharModal(b.dataset.fechar)));
+
+// Botões de escolha (uma ou várias) dos modais de encerramento
+document.querySelectorAll('#pesq-modal .ci-q[data-campo], #dep-modal .ci-q[data-campo]').forEach(q => {
+  const varios = q.dataset.tipo === 'varios';
+  q.querySelectorAll('.ci-opt').forEach(b => {
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      if (varios) { const on = !b.classList.contains('sel'); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); }
+      else {
+        q.querySelectorAll('.ci-opt').forEach(o => { o.classList.remove('sel'); o.setAttribute('aria-pressed', 'false'); });
+        b.classList.add('sel'); b.setAttribute('aria-pressed', 'true');
+      }
+    });
+  });
+});
+const escolhidos = (modal, campo) => [...document.querySelectorAll(`#${modal} .ci-q[data-campo="${campo}"] .ci-opt.sel`)].map(b => b.textContent.trim());
+
+// Cliques nos botões do cartão
+document.getElementById('bonus-card').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-acao]');
+  if (!b) return;
+  const acao = b.dataset.acao;
+  if (acao === 'revisao') abrirModal('rev-modal');
+  else if (acao === 'pesquisa') {
+    document.getElementById('pesq-meta').textContent = _enc && _enc.meta ? `Sua meta: ${_enc.meta}` : '';
+    abrirModal('pesq-modal');
+  } else if (acao === 'depoimento') abrirModal('dep-modal');
+  else if (acao === 'dm') await enviarPassoEncerramento('dm_enviada', {}, document.getElementById('bonus-erro'), b, 'Já mandei');
+});
+
+document.getElementById('rev-enviar').addEventListener('click', async function() {
+  const texto = document.getElementById('rev-texto').value.trim();
+  const erro = document.getElementById('rev-erro');
+  if (texto.length < 50) { erro.textContent = 'Cole a revisão completa que o Lion mandou.'; erro.style.display = 'block'; return; }
+  if (await enviarPassoEncerramento('revisao', { texto }, erro, this, 'Enviar revisão')) fecharModal('rev-modal');
+});
+
+document.getElementById('pesq-enviar').addEventListener('click', async function() {
+  const erro = document.getElementById('pesq-erro');
+  const conseguiu = escolhidos('pesq-modal', 'conseguiu')[0];
+  const melhorou = escolhidos('pesq-modal', 'melhorou');
+  const ajudou = escolhidos('pesq-modal', 'ajudou');
+  const nota = escolhidos('pesq-modal', 'nota')[0];
+  if (!conseguiu || !melhorou.length || !ajudou.length || nota === undefined) {
+    erro.textContent = 'Responda as perguntas que não são opcionais (as de tocar).'; erro.style.display = 'block'; return;
+  }
+  const dados = { conseguiu, melhorou: melhorou.join(', '), ajudou: ajudou.join(', '), nota,
+                  situacao: document.getElementById('pesq-situacao').value.trim(),
+                  melhorar: document.getElementById('pesq-melhorar').value.trim() };
+  if (await enviarPassoEncerramento('pesquisa', dados, erro, this, 'Enviar pesquisa')) fecharModal('pesq-modal');
+});
+
+document.getElementById('dep-enviar').addEventListener('click', async function() {
+  const erro = document.getElementById('dep-erro');
+  const texto = document.getElementById('dep-texto').value.trim();
+  const aut = escolhidos('dep-modal', 'autoriza')[0];
+  if (texto.length < 20) { erro.textContent = 'Escreva um pouquinho mais (pelo menos uma frase).'; erro.style.display = 'block'; return; }
+  if (!aut) { erro.textContent = 'Me diga se posso compartilhar no Instagram.'; erro.style.display = 'block'; return; }
+  if (await enviarPassoEncerramento('depoimento', { texto, autoriza: aut.startsWith('Sim') ? 'Sim' : 'Não' }, erro, this, 'Enviar e liberar a Parte 2')) fecharModal('dep-modal');
+});
+
+/* ─────────────────────────────────────────────────────
    PROGRESSO DO ALUNO (salvo no navegador do próprio aluno)
 ───────────────────────────────────────────────────── */
 const LS_DONE = 'd100_concluidos';
@@ -3912,6 +4206,16 @@ function renderBoard() {
 
   // Banner de parabéns quando o desafio terminou
   document.getElementById('board-congrats').style.display = (done.length >= 14) ? 'block' : 'none';
+  // Bônus: depois dos 14 dias, mostra os passos (e o bônus liberado)
+  const bonusCard = document.getElementById('bonus-card');
+  if (done.length >= 14 && getAuth() && !adminOn()) {
+    bonusCard.style.display = 'block';
+    renderBonus();
+    carregarEncerramento(false);
+  } else {
+    bonusCard.style.display = 'none';
+  }
+
   // Chegou no Dia 14 (ou passou) e ainda falta dia: mostra quais
   const faltamB = document.getElementById('board-faltam');
   const falta = diasFaltando();
