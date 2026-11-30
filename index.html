@@ -521,6 +521,32 @@
     }
     .modal-card .modal-erro { display: none; color: #f87171; font-size: 14px; margin: 0 0 12px; }
     .ci-opts.nota .ci-opt { min-width: 40px; padding: 8px 0; text-align: center; }
+    /* Gamificação: moedas, sequência, calendário e selos */
+    .progresso {
+      display: none; background: var(--bg2); border: 1px solid rgba(124,58,237,.4); border-radius: var(--radius);
+      padding: 18px 18px 14px; margin-bottom: 24px;
+    }
+    .prog-topo { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; margin-bottom: 14px; font-size: 15px; color: #d1d5db; }
+    .prog-topo strong { font-family: 'Outfit', sans-serif; font-size: 24px; color: #fde68a; }
+    .prog-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
+    .prog-dia {
+      aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #6b7280; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    }
+    .prog-dia.pratica { background: rgba(124,58,237,.75); color: #fff; border-color: transparent; }
+    .prog-dia.acesso { border: 2px solid rgba(124,58,237,.75); color: #c4b5fd; }
+    .prog-dia.hoje { outline: 2px solid #fde68a; outline-offset: 1px; }
+    .prog-legenda { font-size: 12px; color: #9ca3af; margin-bottom: 14px; }
+    .prog-selos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .prog-selo { text-align: center; font-size: 11px; line-height: 1.3; color: #d1d5db; padding: 6px 2px; border-radius: 10px; background: rgba(255,255,255,.03); }
+    .prog-selo .ico { display: block; font-size: 24px; margin-bottom: 4px; }
+    .prog-selo.nao { opacity: .35; filter: grayscale(1); }
+    .toast-selo {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; z-index: 300;
+      background: #1e1b2e; border: 1px solid #fde68a; color: #fff; border-radius: 999px; padding: 12px 20px;
+      font-size: 15px; font-weight: 700; transition: opacity .3s, transform .3s; pointer-events: none; max-width: 92vw; text-align: center;
+    }
+    .toast-selo.on { opacity: 1; transform: translateX(-50%) translateY(0); }
     #reserva-aviso {
       display: none; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.4);
       color: #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin: 0 0 16px;
@@ -1641,6 +1667,9 @@
 
     <div class="badge" id="board-badge" style="display:none;"><span class="dot"></span> <span id="board-badge-text"></span></div>
 
+    <!-- Gamificação: moedas, sequência, calendário dos 14 dias e selos -->
+    <div id="progresso" class="progresso" aria-live="polite"></div>
+
     <div id="board-faltam" class="faltam-banner"></div>
 
     <!-- Bônus: aparece depois dos 14 dias (passos, bônus liberado, caderno) -->
@@ -1944,6 +1973,8 @@
     <button type="button" id="bridge-close" class="btn-submit">Bora pra Parte 2 🚀</button>
   </div>
 </div>
+
+<div id="toast-selo" class="toast-selo" role="status"></div>
 
 <!-- Encerramento: revisão final do Lion -->
 <div id="rev-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rev-titulo">
@@ -3412,6 +3443,7 @@ document.getElementById('oficina-form').addEventListener('submit', async functio
       if (viaPlanilha) {
         // Planilha confirmou: marca o dia, apaga o rascunho e segue pro check-in → copiar
         if (dia) addCompleted(dia);
+        _progQuando = 0; // moedas/selos mudaram: recarrega ao voltar ao painel
         atualizarAvisoConclusao(dia);
         apagarRascunho(dia);
         setFluxo({ dia, etapa: 'checkin', texto });
@@ -3762,6 +3794,58 @@ document.getElementById('onb-depois').addEventListener('click', () => {
 });
 
 /* ─────────────────────────────────────────────────────
+   GAMIFICAÇÃO (moedas, sequência, calendário, selos) — tudo calculado na planilha
+───────────────────────────────────────────────────── */
+let _prog = null, _progQuando = 0;
+const ICONES_SELO = { primeira: '✍️', seq3: '🔥', seq7: '⚡', metade: '🧭', frases100: '💯', completo: '🏆', checkin10: '📝', bonus: '🎁' };
+
+async function carregarProgresso(forcar) {
+  if (!forcar && _prog && Date.now() - _progQuando < 30000) return;
+  try {
+    const j = await apiAluno('progresso');
+    if (j && j.ok) { _prog = j; _progQuando = Date.now(); renderProgresso(); avisarSelosNovos(j); }
+  } catch (e) { /* sem progresso agora: o painel continua normal */ }
+}
+
+function renderProgresso() {
+  const box = document.getElementById('progresso');
+  if (!_prog) { box.innerHTML = '<div class="prog-topo">Carregando seu progresso…</div>'; return; }
+  const p = _prog;
+  const hojeIdx = getDayIndex();
+  const dias = (p.calendario || []).map((st, i) =>
+    `<div class="prog-dia ${st || ''}${i === hojeIdx ? ' hoje' : ''}" title="Dia ${i + 1}${st === 'pratica' ? ': praticou' : st === 'acesso' ? ': entrou' : ''}">${i + 1}</div>`).join('');
+  const selos = (p.selos || []).map(s =>
+    `<div class="prog-selo${s.tem ? '' : ' nao'}" title="${esc(s.nome)}${s.tem ? '' : ' (ainda não)'}"><span class="ico">${ICONES_SELO[s.id] || '⭐'}</span>${esc(s.nome)}</div>`).join('');
+  box.innerHTML = `
+    <div class="prog-topo">
+      <span>🪙 <strong>${p.moedas}</strong> moedas</span>
+      <span>🔥 maior sequência: <b>${p.sequencia}</b> ${p.sequencia === 1 ? 'dia' : 'dias'}</span>
+      <span>✍️ <b>${p.frases}</b> frases</span>
+    </div>
+    <div class="prog-cal">${dias}</div>
+    <div class="prog-legenda">Roxo cheio = dia em que você praticou · contorno = dia em que você só entrou</div>
+    <div class="prog-selos">${selos}</div>`;
+}
+
+// Aviso rápido quando o aluno ganha um selo novo (compara com o que este aparelho já viu)
+function avisarSelosNovos(p) {
+  const a = getAuth();
+  if (!a) return;
+  const chave = 'd100_selos:' + a.email;
+  const agora = (p.selos || []).filter(s => s.tem).map(s => s.id);
+  let vistos = null;
+  try { vistos = JSON.parse(localStorage.getItem(chave)); } catch (e) {}
+  try { localStorage.setItem(chave, JSON.stringify(agora)); } catch (e) {}
+  if (!Array.isArray(vistos)) return; // primeira vez neste aparelho: não anuncia tudo de uma vez
+  const novo = (p.selos || []).find(s => s.tem && !vistos.includes(s.id));
+  if (!novo) return;
+  const t = document.getElementById('toast-selo');
+  t.textContent = `${ICONES_SELO[novo.id] || '⭐'} Selo novo: ${novo.nome}!`;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 4000);
+}
+
+/* ─────────────────────────────────────────────────────
    ENCERRAMENTO / BÔNUS (depois dos 14 dias)
    Passos: revisão final do Lion + pesquisa + DM (o Augusto confirma na planilha).
    Os links do bônus só vêm da planilha, pra quem já liberou (nunca ficam neste arquivo).
@@ -3832,8 +3916,9 @@ function renderBonus() {
     : '<small>Depoimento recebido! A Parte 2 chega aqui em breve.</small>';
   else parte2 = '<small>Conte como foi o D100 pra você e ganhe a Parte 2.</small><div class="passo-btns"><button type="button" class="btn-passo" data-acao="depoimento">Deixar meu depoimento</button></div>';
   let caderno;
-  if (e.caderno) caderno = ehLink(e.caderno)
-    ? `<small>Chegou! 🎉</small><div class="passo-btns"><a class="btn-passo" href="${esc(e.caderno)}" target="_blank" rel="noopener">Abrir meu caderno →</a></div>`
+  if (e.cadernoExpirado) caderno = '<small>O prazo para baixar terminou. Se precisar de novo, me chama no direct do @leaodoingles. 🙌🏼</small>';
+  else if (e.caderno) caderno = ehLink(e.caderno)
+    ? `<small>Chegou! 🎉 Baixe e guarde: fica disponível até <strong style="display:inline">${esc(dataBR(e.downloadAte))}</strong>.</small><div class="passo-btns"><a class="btn-passo" href="${esc(e.caderno)}" target="_blank" rel="noopener">Abrir meu caderno →</a></div>`
     : '<small>Seu caderno foi entregue! 🎉</small>';
   else caderno = `<small>Estou preparando com as frases que você criou. Chega até <strong style="display:inline">${esc(dataBR(e.cadernoAte))}</strong>.</small>`;
   box.innerHTML = `
@@ -4206,6 +4291,11 @@ function renderBoard() {
 
   // Banner de parabéns quando o desafio terminou
   document.getElementById('board-congrats').style.display = (done.length >= 14) ? 'block' : 'none';
+  // Gamificação (só pra aluno logado)
+  const progBox = document.getElementById('progresso');
+  if (getAuth() && !adminOn()) { progBox.style.display = 'block'; renderProgresso(); carregarProgresso(false); }
+  else progBox.style.display = 'none';
+
   // Bônus: depois dos 14 dias, mostra os passos (e o bônus liberado)
   const bonusCard = document.getElementById('bonus-card');
   if (done.length >= 14 && getAuth() && !adminOn()) {
