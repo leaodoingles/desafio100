@@ -448,6 +448,32 @@
     .modal-card strong { color: var(--text); }
     .modal-card .btn-submit { margin-top: 0; }
 
+    /* Check-in rápido (depois de enviar a Oficina) */
+    #checkin-modal .modal-card { max-height: calc(100vh - 40px); overflow-y: auto; }
+    .ci-q { margin-bottom: 18px; }
+    .ci-q-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 8px; line-height: 1.4; }
+    .ci-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ci-opt {
+      font: inherit; font-size: 14px; color: #d1d5db; cursor: pointer;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(124,58,237,.4);
+      border-radius: 999px; padding: 8px 14px; transition: background .15s, border-color .15s;
+    }
+    .ci-opt:hover { border-color: var(--purple-l); }
+    .ci-opt.sel { background: rgba(124,58,237,.35); border-color: var(--purple-l); color: var(--text); font-weight: 700; }
+    #ci-comentario {
+      width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 14px; color: var(--text);
+      background: rgba(255,255,255,.04); border: 1px solid rgba(124,58,237,.4); border-radius: 10px; padding: 10px 12px;
+    }
+    #ci-erro { display: none; color: #f87171; font-size: 14px; margin: 4px 0 12px; }
+    .ci-pular {
+      display: block; margin: 12px auto 0; background: none; border: none; cursor: pointer;
+      color: #9ca3af; font: inherit; font-size: 14px; text-decoration: underline;
+    }
+    #reserva-aviso {
+      display: none; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.4);
+      color: #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin: 0 0 16px;
+    }
+
     /* ── ANIMAÇÃO DE LANÇAMENTO (foguete + fumaça) ───── */
     .rocket-overlay {
       display: none;
@@ -1638,6 +1664,7 @@
     <div id="success-msg">
       <img class="success-lion" src="lion-foguete.png" alt="Leão comemorando no foguete" />
       <h2>Oficina enviada! 🎉</h2>
+      <p id="reserva-aviso">Recebemos suas frases pelo envio reserva. Seu progresso será atualizado quando eu conferir. Pode seguir normalmente: copie as frases abaixo e mande pro Lion.</p>
       <button type="button" class="audio-day-btn" id="sucesso-audio">🔊 Ouvir o que fazer agora</button>
       <p>Mandou bem! Agora <strong>copie suas frases abaixo</strong> e cole no <strong>Mecânico Lion</strong> pra ele comentar, ajustar e corrigir.</p>
       <div class="copy-box">
@@ -1803,6 +1830,47 @@
     <p>Travou em alguma palavra ou expressão? Quer dizer algo em inglês mas ainda não sabe como? <strong>Manda pro Mecânico Lion!</strong></p>
     <p>Ele tá aí pra te ajudar a expandir seu vocabulário e ganhar mais confiança nas frases. Não precisa empacar — pede ajuda e segue firme. 💪</p>
     <button type="button" id="bridge-close" class="btn-submit">Bora pra Parte 2 🚀</button>
+  </div>
+</div>
+
+<!-- Check-in rápido (abre depois que a Oficina é enviada) -->
+<div id="checkin-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ci-titulo">
+  <div class="modal-card">
+    <h3 id="ci-titulo">✅ Frases salvas! Check-in rapidinho</h3>
+    <div class="ci-q" data-campo="vida_real">
+      <div class="ci-q-title">As frases de hoje falam da sua vida de verdade?</div>
+      <div class="ci-opts">
+        <button type="button" class="ci-opt">Todas</button>
+        <button type="button" class="ci-opt">A maioria</button>
+        <button type="button" class="ci-opt">Poucas</button>
+        <button type="button" class="ci-opt">Quase nenhuma</button>
+      </div>
+    </div>
+    <div class="ci-q" data-campo="ajuda">
+      <div class="ci-q-title">Quanta ajuda você precisou?</div>
+      <div class="ci-opts">
+        <button type="button" class="ci-opt">Fiz sozinho(a)</button>
+        <button type="button" class="ci-opt">Olhei os exemplos</button>
+        <button type="button" class="ci-opt">Pedi ajuda ao Lion em algumas</button>
+        <button type="button" class="ci-opt">O Lion montou a maioria</button>
+      </div>
+    </div>
+    <div class="ci-q" data-campo="travou">
+      <div class="ci-q-title">Onde você travou mais?</div>
+      <div class="ci-opts">
+        <button type="button" class="ci-opt">Ter ideias do meu dia</button>
+        <button type="button" class="ci-opt">Vocabulário</button>
+        <button type="button" class="ci-opt">Montar a frase</button>
+        <button type="button" class="ci-opt">Não travei</button>
+      </div>
+    </div>
+    <div class="ci-q">
+      <label class="ci-q-title" for="ci-comentario">Quer contar algo? <span style="font-weight:400;color:#9ca3af;">(opcional)</span></label>
+      <textarea id="ci-comentario" maxlength="500" placeholder="Ex.: hoje travei pra falar do meu trabalho"></textarea>
+    </div>
+    <div id="ci-erro">Responda as 3 perguntas (ou toque em "Agora não").</div>
+    <button type="button" id="ci-enviar" class="btn-submit">Enviar e copiar frases →</button>
+    <button type="button" id="ci-pular" class="ci-pular">Agora não</button>
   </div>
 </div>
 
@@ -2893,8 +2961,9 @@ function renderDay(dayIndex) {
 
   document.getElementById('adm-preview-success').style.display = adminOn() ? 'block' : 'none';
 
-  // Posiciona a seta-guia no primeiro campo (sem focar, pra não pular teclado/lembrete)
-  goToStep(0, false);
+  // Recupera o rascunho salvo neste aparelho (se houver) e posiciona a seta-guia.
+  // Sem rascunho: seta no primeiro campo (sem focar, pra não pular teclado/lembrete).
+  restaurarRascunho(dayNum);
 
   // Lion link — Dia 1 inicia a conversa; Dia 2+ continua a MESMA conversa
   const lionDesc = document.getElementById('lion-desc');
@@ -3132,17 +3201,28 @@ document.getElementById('oficina-form').addEventListener('submit', async functio
       enviado = await enviarParaWeb3Forms(); // planilha fora do ar → reserva
     }
     const res = { ok: enviado };
+    const viaPlanilha = !!(resp && resp.ok === true);
 
     if (res.ok) {
       saveProfile(nome, email);
       const dia = parseInt(document.getElementById('field-dia').value, 10);
-      if (dia) addCompleted(dia);
-      document.getElementById('copy-text').value = buildCopyText(dia);
+      const texto = buildCopyText(dia);
+      document.getElementById('copy-text').value = texto;
       this.style.display = 'none';
-      document.getElementById('success-msg').style.display = 'block';
       document.getElementById('final-msg').style.display = (dia === 14) ? 'block' : 'none';
-      window.scrollTo({ top: document.getElementById('success-msg').offsetTop - 20, behavior: 'smooth' });
-      playRocketLaunch(); // 🚀 contagem regressiva + barulho das turbinas + fade out
+      if (viaPlanilha) {
+        // Planilha confirmou: marca o dia, apaga o rascunho e segue pro check-in → copiar
+        if (dia) addCompleted(dia);
+        apagarRascunho(dia);
+        setFluxo({ dia, etapa: 'checkin', texto });
+        document.getElementById('reserva-aviso').style.display = 'none';
+        abrirCheckin();
+      } else {
+        // Reserva (Web3Forms): NÃO marca o dia como concluído e mantém o rascunho neste aparelho
+        document.getElementById('reserva-aviso').style.display = 'block';
+        mostrarCopiar();
+      }
+      playRocketLaunch(); // 🚀 contagem regressiva + barulho das turbinas + fade out (passa por cima do check-in)
     } else {
       throw new Error('server error');
     }
@@ -3228,6 +3308,155 @@ document.getElementById('copy-btn').addEventListener('click', function() {
   } else {
     ta.select(); document.execCommand('copy'); done();
   }
+  limparFluxo(); // copiou: o fluxo desse dia terminou
+});
+
+// Voltar ao painel também encerra o fluxo pendente
+document.querySelectorAll('.back-to-board').forEach(a => a.addEventListener('click', limparFluxo));
+
+/* ─────────────────────────────────────────────────────
+   RASCUNHO + FLUXO PENDENTE (Enviar → Check-in → Copiar)
+   Tudo fica neste aparelho (localStorage), separado por e-mail do aluno.
+───────────────────────────────────────────────────── */
+const LS_RASC = 'd100_rasc';     // + ':' + e-mail + ':' + dia
+const LS_FLUXO = 'd100_fluxo';
+const FLUXO_VALIDADE_MS = 48 * 3600 * 1000; // depois de 48 h, o fluxo pendente é esquecido
+
+function emailAtual() { const a = getAuth(); return a ? a.email : ''; }
+function chaveRascunho(dia) { return `${LS_RASC}:${emailAtual() || 'sem-login'}:${dia}`; }
+
+function salvarRascunho() {
+  const dados = {};
+  let algum = false;
+  document.querySelectorAll('#oficina-form textarea[name^="p1_frase_"], #oficina-form textarea[name^="p2_frase_"]').forEach(ta => {
+    dados[ta.name] = ta.value;
+    if (ta.value.trim()) algum = true;
+  });
+  try {
+    if (algum) localStorage.setItem(chaveRascunho(_currentDayNum), JSON.stringify(dados));
+    else localStorage.removeItem(chaveRascunho(_currentDayNum));
+  } catch (e) { /* armazenamento cheio ou bloqueado: segue sem rascunho */ }
+}
+function lerRascunho(dia) {
+  try { return JSON.parse(localStorage.getItem(chaveRascunho(dia))) || null; } catch (e) { return null; }
+}
+function apagarRascunho(dia) {
+  try { localStorage.removeItem(chaveRascunho(dia)); } catch (e) {}
+}
+
+// Recoloca as frases salvas e devolve o guia (OK ✓ / Próxima) ao ponto em que o aluno parou
+function restaurarRascunho(dia) {
+  const r = lerRascunho(dia);
+  if (!r) { goToStep(0, false); return; }
+  const wraps = [];
+  for (let s = 0; s < _totalCount; s++) wraps.push(fieldWrapForStep(s));
+  wraps.forEach(w => { const ta = w && w.querySelector('textarea'); if (ta) ta.value = r[ta.name] || ''; });
+  // Primeiro campo vazio: tudo antes dele conta como confirmado
+  let k = wraps.findIndex(w => !(w && w.querySelector('textarea').value.trim()));
+  if (k === -1) k = _totalCount;
+  for (let s = 0; s < k; s++) {
+    const w = wraps[s];
+    w.querySelector('textarea').disabled = false;
+    w.classList.add('done');
+    w.querySelector('.btn-ok').style.display = 'none';
+    w.querySelector('.btn-next').style.display = 'none';
+  }
+  if (k < _totalCount) {
+    wraps[k].querySelector('textarea').disabled = false;
+    goToStep(k, false);
+  } else {
+    ensureArrow().style.display = 'none';
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.disabled = false;
+    submitBtn.removeAttribute('title');
+  }
+}
+
+document.getElementById('oficina-form').addEventListener('input', function(e) {
+  if (e.target.tagName === 'TEXTAREA' && /^p[12]_frase_\d+$/.test(e.target.name)) salvarRascunho();
+});
+
+function getFluxo() {
+  try {
+    const f = JSON.parse(localStorage.getItem(LS_FLUXO));
+    if (!f || f.email !== emailAtual() || !f.dia) return null;
+    if (Date.now() - (f.quando || 0) > FLUXO_VALIDADE_MS) { localStorage.removeItem(LS_FLUXO); return null; }
+    return f;
+  } catch (e) { return null; }
+}
+function setFluxo(f) {
+  try { localStorage.setItem(LS_FLUXO, JSON.stringify({ email: emailAtual(), quando: Date.now(), ...f })); } catch (e) {}
+}
+function limparFluxo() {
+  try { localStorage.removeItem(LS_FLUXO); } catch (e) {}
+}
+
+// Mostra a tela "Copiar frases" (o texto já está em #copy-text)
+function mostrarCopiar() {
+  document.getElementById('oficina-form').style.display = 'none';
+  const s = document.getElementById('success-msg');
+  s.style.display = 'block';
+  window.scrollTo({ top: s.offsetTop - 20, behavior: 'smooth' });
+}
+
+// Retoma a etapa pendente do dia aberto (sem reenviar as frases)
+function retomarFluxo(f) {
+  document.getElementById('copy-text').value = f.texto || '';
+  document.getElementById('final-msg').style.display = (f.dia === 14) ? 'block' : 'none';
+  document.getElementById('reserva-aviso').style.display = 'none';
+  document.getElementById('oficina-form').style.display = 'none';
+  if (f.etapa === 'checkin') abrirCheckin();
+  else mostrarCopiar();
+}
+
+/* ── Check-in ── */
+function abrirCheckin() {
+  const m = document.getElementById('checkin-modal');
+  m.querySelectorAll('.ci-opt.sel').forEach(b => { b.classList.remove('sel'); b.setAttribute('aria-pressed', 'false'); });
+  document.getElementById('ci-comentario').value = '';
+  document.getElementById('ci-erro').style.display = 'none';
+  const btn = document.getElementById('ci-enviar');
+  btn.disabled = false;
+  btn.textContent = 'Enviar e copiar frases →';
+  document.getElementById('success-msg').style.display = 'none';
+  m.classList.add('open');
+}
+function fecharCheckinESeguir() {
+  document.getElementById('checkin-modal').classList.remove('open');
+  const f = getFluxo();
+  if (f) setFluxo({ ...f, etapa: 'copiar' });
+  mostrarCopiar();
+}
+document.querySelectorAll('#checkin-modal .ci-opt').forEach(b => {
+  b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', function() {
+    this.parentElement.querySelectorAll('.ci-opt').forEach(o => { o.classList.remove('sel'); o.setAttribute('aria-pressed', 'false'); });
+    this.classList.add('sel');
+    this.setAttribute('aria-pressed', 'true');
+    document.getElementById('ci-erro').style.display = 'none';
+  });
+});
+document.getElementById('ci-pular').addEventListener('click', fecharCheckinESeguir);
+document.getElementById('ci-enviar').addEventListener('click', async function() {
+  const resp = {};
+  let faltou = false;
+  document.querySelectorAll('#checkin-modal .ci-q[data-campo]').forEach(q => {
+    const sel = q.querySelector('.ci-opt.sel');
+    if (sel) resp[q.dataset.campo] = sel.textContent.trim(); else faltou = true;
+  });
+  if (faltou) { document.getElementById('ci-erro').style.display = 'block'; return; }
+  resp.comentario = document.getElementById('ci-comentario').value.trim().slice(0, 500);
+  const f = getFluxo();
+  const a = getAuth();
+  this.disabled = true;
+  this.textContent = 'Enviando…';
+  if (f && a) {
+    resp.dia = String(f.dia);
+    // Falha ou demora no check-in nunca trava o aluno: no máximo 8 s e segue
+    const limite = new Promise(r => setTimeout(r, 8000));
+    try { await Promise.race([apiPlanilha('checkin', a.email, a.senha, resp), limite]); } catch (e) {}
+  }
+  fecharCheckinESeguir();
 });
 
 /* ─────────────────────────────────────────────────────
@@ -3764,6 +3993,7 @@ function showEndedScreen() {
   setTimeout(() => ev.classList.add('stage-speech'), t.speech);
 }
 
+let _retomadaVerificada = false;
 function route() {
   // Liga/desliga o modo administrador pela URL (?adm=1 ou ?adm=0)
   const params = new URLSearchParams(location.search);
@@ -3795,6 +4025,17 @@ function route() {
   }
 
   const match = location.hash.match(/^#\/dia\/(\d+)$/);
+
+  // Ao ABRIR o app: se o aluno saiu no meio do check-in/cópia, volta direto pra etapa pendente
+  if (!_retomadaVerificada) {
+    _retomadaVerificada = true;
+    const pend = getFluxo();
+    if (pend && pend.dia <= unlockedCount() && !(match && parseInt(match[1], 10) === pend.dia)) {
+      location.hash = `#/dia/${pend.dia}`; // o hashchange chama route() de novo
+      return;
+    }
+  }
+
   if (match) {
     const dayNum = parseInt(match[1], 10);
     // Só abre se for um dia válido e já liberado
@@ -3802,6 +4043,8 @@ function route() {
       sessionStorage.setItem('d100_welcomed', '1'); // já entrou: não repete boas-vindas
       renderDay(dayNum - 1);
       showView('day-view');
+      const pend = getFluxo();
+      if (pend && pend.dia === dayNum) retomarFluxo(pend);
       return;
     }
     // Dia inválido ou ainda bloqueado → volta pro painel
