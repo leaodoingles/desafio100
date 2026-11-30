@@ -469,6 +469,28 @@
       display: block; margin: 12px auto 0; background: none; border: none; cursor: pointer;
       color: #9ca3af; font: inherit; font-size: 14px; text-decoration: underline;
     }
+    /* Onboarding */
+    .onb-card {
+      background: var(--bg2); border: 1px solid rgba(124,58,237,.4); border-radius: var(--radius);
+      padding: 26px 22px; max-width: 560px; margin: 10px auto 30px;
+    }
+    .onb-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 6px; line-height: 1.3; }
+    .onb-sub { font-size: 15px; color: #d1d5db; line-height: 1.6; margin-bottom: 22px; }
+    .onb-q { margin-bottom: 22px; }
+    .onb-q-title { display: block; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.4; }
+    .onb-hint { font-weight: 400; color: #9ca3af; font-size: 14px; }
+    .onb-input {
+      width: 100%; margin-top: 10px; font: inherit; font-size: 15px; color: var(--text);
+      background: rgba(255,255,255,.04); border: 1px solid rgba(124,58,237,.4); border-radius: 10px; padding: 11px 12px;
+    }
+    .onb-input.invalid { border-color: #f87171; }
+    .onb-erro { display: none; color: #f87171; font-size: 14px; margin: -6px 0 14px; line-height: 1.5; }
+    /* Aviso dos dias que faltam pra concluir */
+    .faltam-banner {
+      display: none; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.4); color: #fde68a;
+      border-radius: var(--radius); padding: 14px 18px; font-size: 15px; line-height: 1.6; margin-bottom: 24px;
+    }
+    .faltam-banner strong { color: #fff; }
     #reserva-aviso {
       display: none; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.4);
       color: #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin: 0 0 16px;
@@ -1519,6 +1541,57 @@
     <p style="color:var(--muted);font-size:14px;">Você receberá todas as instruções pelo grupo de WhatsApp.</p>
   </div>
 
+  <!-- ONBOARDING (responde uma vez só; as respostas vão pra aba "Perfil") -->
+  <div id="onboarding-view" style="display:none;">
+    <div class="onb-card">
+      <h2 class="onb-title">Antes de começar, me conta rapidinho 🦁</h2>
+      <p class="onb-sub">Leva menos de 1 minuto e me ajuda a acompanhar você nesses 14 dias.</p>
+
+      <div class="onb-q" data-campo="nivel" data-tipo="um">
+        <div class="onb-q-title">Como está seu inglês hoje?</div>
+        <div class="ci-opts">
+          <button type="button" class="ci-opt">Entendo pouco e travo pra falar</button>
+          <button type="button" class="ci-opt">Entendo bastante, mas travo pra falar</button>
+          <button type="button" class="ci-opt">Me viro em conversas simples</button>
+          <button type="button" class="ci-opt">Converso, mas quero mais confiança</button>
+        </div>
+      </div>
+
+      <div class="onb-q" data-campo="dificuldades" data-tipo="varios">
+        <div class="onb-q-title">O que mais te atrapalha? <span class="onb-hint">(pode marcar mais de uma)</span></div>
+        <div class="ci-opts">
+          <button type="button" class="ci-opt">Vocabulário</button>
+          <button type="button" class="ci-opt">Montar frases</button>
+          <button type="button" class="ci-opt">Entender quando falam comigo</button>
+          <button type="button" class="ci-opt">Falar sem travar</button>
+          <button type="button" class="ci-opt">Pronúncia</button>
+          <button type="button" class="ci-opt">Constância/tempo</button>
+        </div>
+      </div>
+
+      <div class="onb-q" data-campo="meta" data-tipo="um">
+        <div class="onb-q-title">O que você quer conseguir nesses 14 dias?</div>
+        <div class="ci-opts">
+          <button type="button" class="ci-opt">Falar da minha rotina</button>
+          <button type="button" class="ci-opt">Me preparar pra uma viagem</button>
+          <button type="button" class="ci-opt">Entrevista ou trabalho</button>
+          <button type="button" class="ci-opt">Criar o hábito</button>
+          <button type="button" class="ci-opt">Outro</button>
+        </div>
+        <input type="text" id="onb-meta-outro" class="onb-input" maxlength="200" placeholder="Conta qual é o seu objetivo" style="display:none;" />
+      </div>
+
+      <div class="onb-q">
+        <label class="onb-q-title" for="onb-indicacao">Alguém te indicou? <span class="onb-hint">(opcional — coloque o código)</span></label>
+        <input type="text" id="onb-indicacao" class="onb-input" maxlength="40" placeholder="Ex.: MARIA27" autocomplete="off" />
+      </div>
+
+      <div id="onb-erro" class="onb-erro"></div>
+      <button type="button" id="onb-btn" class="btn-submit">Começar o desafio 🚀</button>
+      <button type="button" id="onb-depois" class="ci-pular" style="display:none;">Responder depois</button>
+    </div>
+  </div>
+
   <!-- WELCOME VIEW -->
   <div id="welcome-view" style="display:none;">
     <div class="welcome-inner">
@@ -1537,6 +1610,8 @@
     </div>
 
     <div class="badge" id="board-badge" style="display:none;"><span class="dot"></span> <span id="board-badge-text"></span></div>
+
+    <div id="board-faltam" class="faltam-banner"></div>
 
     <div id="board-congrats" class="congrats-banner" style="display:none;">
       🏆 <strong>Parabéns, você chegou ao fim do DESAFIO 100!</strong><br>
@@ -1674,7 +1749,10 @@
       </div>
     </div>
 
-    <!-- Mensagem final (só no Dia 14, depois de enviar) -->
+    <!-- Aviso: enviou o Dia 14, mas ainda faltam dias pra concluir -->
+    <div id="faltam-msg" class="faltam-banner"></div>
+
+    <!-- Mensagem final (quando os 14 dias foram enviados) -->
     <div id="final-msg" class="congrats-banner" style="display:none;">
       🏆 <strong>Parabéns, você chegou ao fim do DESAFIO 100!</strong><br>
       Foram mais de 100 frases com sentido. Você agora quebrou a barreira da trava, da insegurança, e mostrou que consegue pensar, escrever e se expressar em inglês com leveza. Agora você tem vocabulário, ritmo e estrutura.<br>
@@ -2909,6 +2987,7 @@ function renderDay(dayIndex) {
   form.style.display = 'block';
   document.getElementById('success-msg').style.display = 'none';
   document.getElementById('final-msg').style.display = 'none';
+  document.getElementById('faltam-msg').style.display = 'none';
   document.getElementById('error-msg').style.display = 'none';
   const sBtn = document.getElementById('submit-btn');
   sBtn.disabled = true; // só libera depois do OK na última frase
@@ -3172,7 +3251,7 @@ document.getElementById('oficina-form').addEventListener('submit', async functio
 
   // 1) Planilha do Google (principal, com verificação do aluno). 2) Web3Forms (reserva, só se a planilha estiver fora do ar).
   async function enviarParaPlanilha() {
-    return await apiPlanilha('enviar', auth.email, auth.senha, data);
+    return await apiAluno('enviar', data);
   }
   async function enviarParaWeb3Forms() {
     const d2 = new FormData(); data.forEach((v, k) => d2.append(k, v));
@@ -3209,16 +3288,17 @@ document.getElementById('oficina-form').addEventListener('submit', async functio
       const texto = buildCopyText(dia);
       document.getElementById('copy-text').value = texto;
       this.style.display = 'none';
-      document.getElementById('final-msg').style.display = (dia === 14) ? 'block' : 'none';
       if (viaPlanilha) {
         // Planilha confirmou: marca o dia, apaga o rascunho e segue pro check-in → copiar
         if (dia) addCompleted(dia);
+        atualizarAvisoConclusao(dia);
         apagarRascunho(dia);
         setFluxo({ dia, etapa: 'checkin', texto });
         document.getElementById('reserva-aviso').style.display = 'none';
         abrirCheckin();
       } else {
         // Reserva (Web3Forms): NÃO marca o dia como concluído e mantém o rascunho neste aparelho
+        atualizarAvisoConclusao(dia);
         document.getElementById('reserva-aviso').style.display = 'block';
         mostrarCopiar();
       }
@@ -3311,6 +3391,31 @@ document.getElementById('copy-btn').addEventListener('click', function() {
   limparFluxo(); // copiou: o fluxo desse dia terminou
 });
 
+// Concluir o D100 = os 14 dias enviados. Lista os dias que ainda faltam.
+function diasFaltando() {
+  const feitos = getCompleted();
+  const f = [];
+  for (let n = 1; n <= 14; n++) if (!feitos.includes(n)) f.push(n);
+  return f;
+}
+function textoDias(lista) {
+  const d = lista.map(n => 'Dia ' + n);
+  return d.length > 1 ? d.slice(0, -1).join(', ') + ' e ' + d[d.length - 1] : d[0];
+}
+// Depois de um envio: parabéns se fechou os 14 dias; se enviou o Dia 14 (ou já passou dele) e falta algum, avisa quais
+function atualizarAvisoConclusao(dia) {
+  const falta = diasFaltando();
+  const fim = document.getElementById('final-msg');
+  const aviso = document.getElementById('faltam-msg');
+  fim.style.display = falta.length === 0 ? 'block' : 'none';
+  if (falta.length && (dia === 14 || getDayIndex() >= 13)) {
+    aviso.innerHTML = `🏁 <strong>Falta pouco!</strong> Pra concluir o D100, envie também: <strong>${textoDias(falta)}</strong>. Já estão liberados no painel.`;
+    aviso.style.display = 'block';
+  } else {
+    aviso.style.display = 'none';
+  }
+}
+
 // Voltar ao painel também encerra o fluxo pendente
 document.querySelectorAll('.back-to-board').forEach(a => a.addEventListener('click', limparFluxo));
 
@@ -3402,7 +3507,7 @@ function mostrarCopiar() {
 // Retoma a etapa pendente do dia aberto (sem reenviar as frases)
 function retomarFluxo(f) {
   document.getElementById('copy-text').value = f.texto || '';
-  document.getElementById('final-msg').style.display = (f.dia === 14) ? 'block' : 'none';
+  atualizarAvisoConclusao(f.dia);
   document.getElementById('reserva-aviso').style.display = 'none';
   document.getElementById('oficina-form').style.display = 'none';
   if (f.etapa === 'checkin') abrirCheckin();
@@ -3454,9 +3559,85 @@ document.getElementById('ci-enviar').addEventListener('click', async function() 
     resp.dia = String(f.dia);
     // Falha ou demora no check-in nunca trava o aluno: no máximo 8 s e segue
     const limite = new Promise(r => setTimeout(r, 8000));
-    try { await Promise.race([apiPlanilha('checkin', a.email, a.senha, resp), limite]); } catch (e) {}
+    try { await Promise.race([apiAluno('checkin', resp), limite]); } catch (e) {}
   }
   fecharCheckinESeguir();
+});
+
+/* ─────────────────────────────────────────────────────
+   ONBOARDING (uma vez por aluno → aba "Perfil" da planilha)
+───────────────────────────────────────────────────── */
+function onbErro(msg) {
+  const el = document.getElementById('onb-erro');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+document.querySelectorAll('#onboarding-view .onb-q[data-campo]').forEach(q => {
+  const varios = q.dataset.tipo === 'varios';
+  q.querySelectorAll('.ci-opt').forEach(b => {
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      if (varios) {
+        const on = !b.classList.contains('sel');
+        b.classList.toggle('sel', on);
+        b.setAttribute('aria-pressed', String(on));
+      } else {
+        q.querySelectorAll('.ci-opt').forEach(o => { o.classList.remove('sel'); o.setAttribute('aria-pressed', 'false'); });
+        b.classList.add('sel');
+        b.setAttribute('aria-pressed', 'true');
+      }
+      if (q.dataset.campo === 'meta') {
+        const outro = b.textContent.trim() === 'Outro' && b.classList.contains('sel');
+        const inp = document.getElementById('onb-meta-outro');
+        inp.style.display = outro ? 'block' : 'none';
+        if (outro) inp.focus();
+      }
+      onbErro('');
+    });
+  });
+});
+document.getElementById('onb-meta-outro').addEventListener('input', function() { this.classList.remove('invalid'); onbErro(''); });
+
+document.getElementById('onb-btn').addEventListener('click', async function() {
+  const sel = campo => [...document.querySelectorAll(`#onboarding-view .onb-q[data-campo="${campo}"] .ci-opt.sel`)].map(b => b.textContent.trim());
+  const nivel = sel('nivel')[0];
+  const dificuldades = sel('dificuldades');
+  const meta = sel('meta')[0];
+  const outroEl = document.getElementById('onb-meta-outro');
+  const outro = outroEl.value.trim();
+  if (!nivel) return onbErro('Escolha como está o seu inglês hoje.');
+  if (!dificuldades.length) return onbErro('Marque pelo menos uma coisa que te atrapalha.');
+  if (!meta) return onbErro('Escolha o que você quer conseguir nesses 14 dias.');
+  if (meta === 'Outro' && !outro) { outroEl.classList.add('invalid'); outroEl.focus(); return onbErro('Conte qual é o seu objetivo.'); }
+
+  this.disabled = true;
+  this.textContent = 'Salvando…';
+  let j = null;
+  try {
+    j = await apiAluno('perfil', {
+      nivel, dificuldades: dificuldades.join(', '), meta,
+      meta_outro: meta === 'Outro' ? outro : '',
+      indicacao: document.getElementById('onb-indicacao').value.trim(),
+    });
+  } catch (e) { j = null; }
+  this.disabled = false;
+  this.textContent = 'Começar o desafio 🚀';
+
+  if (j && j.ok === true) {
+    const a = getAuth();
+    if (a) setAuth({ ...a, perfil: true });
+    route();
+  } else if (j && j.ok === false && (j.erro === 'credenciais' || j.erro === 'inativo' || j.erro === 'expirado')) {
+    doLogout(j.erro === 'credenciais' ? 'Sua sessão expirou. Entre de novo com seu e-mail e senha.' : loginMsg(j.erro));
+  } else {
+    // Planilha fora do ar: não trava o aluno — ele pode tentar de novo ou responder depois
+    onbErro('Não consegui salvar agora. Tente de novo em instantes ou toque em "Responder depois".');
+    document.getElementById('onb-depois').style.display = 'block';
+  }
+});
+document.getElementById('onb-depois').addEventListener('click', () => {
+  sessionStorage.setItem('d100_onb_depois', '1'); // pergunta de novo na próxima abertura
+  route();
 });
 
 /* ─────────────────────────────────────────────────────
@@ -3503,8 +3684,10 @@ function adminOn() {
 const LS_AUTH = 'd100_auth';
 const LS_LOGIN_MSG = 'd100_login_msg';
 
+// Sessão do aluno: guarda um TOKEN (chave temporária), nunca a senha.
+// (Sessões antigas ainda com senha são trocadas por token sozinhas na próxima abertura do site.)
 function getAuth() {
-  try { const a = JSON.parse(localStorage.getItem(LS_AUTH)); return (a && a.email && a.senha) ? a : null; }
+  try { const a = JSON.parse(localStorage.getItem(LS_AUTH)); return (a && a.email && (a.token || a.senha)) ? a : null; }
   catch { return null; }
 }
 function setAuth(a) { localStorage.setItem(LS_AUTH, JSON.stringify(a)); }
@@ -3513,6 +3696,18 @@ function setAuth(a) { localStorage.setItem(LS_AUTH, JSON.stringify(a)); }
 async function apiPlanilha(acao, email, senha, extra) {
   const body = new URLSearchParams(extra || {});
   body.set('acao', acao); body.set('email', email); body.set('senha', senha);
+  const r = await fetch(CONFIG.sheetsUrl, { method: 'POST', body });
+  return await r.json();
+}
+
+// Chama o Apps Script em nome do aluno logado (com o token; sessão antiga: com e-mail + senha)
+async function apiAluno(acao, extra) {
+  const a = getAuth();
+  if (!a) throw new Error('sem sessão');
+  const body = new URLSearchParams(extra || {});
+  body.set('acao', acao);
+  if (a.token) body.set('token', a.token);
+  else { body.set('email', a.email); body.set('senha', a.senha); }
   const r = await fetch(CONFIG.sheetsUrl, { method: 'POST', body });
   return await r.json();
 }
@@ -3539,6 +3734,10 @@ function updateUserBox() {
 }
 
 function doLogout(mensagem) {
+  const a = getAuth();
+  if (a && a.token) { // avisa a planilha pra apagar a sessão (sem esperar resposta)
+    try { fetch(CONFIG.sheetsUrl, { method: 'POST', body: new URLSearchParams({ acao: 'sair', token: a.token }) }).catch(() => {}); } catch (e) {}
+  }
   localStorage.removeItem(LS_AUTH);
   localStorage.removeItem(LS_PROF);          // não deixa nome/e-mail pré-preenchidos pro próximo
   sessionStorage.removeItem('d100_welcomed');
@@ -3587,7 +3786,9 @@ document.getElementById('login-form').addEventListener('submit', async function(
 
 // Guarda a sessão e abre o site (usado no login e no primeiro acesso)
 function entrouComoAluno(email, senha, j) {
-  setAuth({ email, senha, nome: j.nome || '', inicio: j.inicio || '', concluidos: j.concluidos || [] });
+  // Com token, a senha NÃO fica guardada. (Planilha sem token, ex.: script antigo: guarda a senha como antes.)
+  const cred = j.token ? { token: j.token } : { senha };
+  setAuth({ email, ...cred, nome: j.nome || '', inicio: j.inicio || '', concluidos: j.concluidos || [], perfil: j.perfil });
   saveProfile(j.nome || '', email);
   _authChecked = true;       // acabou de ser verificado
   updateUserBox();
@@ -3652,17 +3853,20 @@ async function verifySessionSilently() {
   const a = getAuth();
   if (!a) return;
   try {
-    const j = await apiPlanilha('login', a.email, a.senha);
+    const j = await apiAluno('login');
     if (j && j.ok === false && (j.erro === 'credenciais' || j.erro === 'inativo' || j.erro === 'expirado')) {
       doLogout(j.erro === 'credenciais' ? 'Sua sessão expirou. Entre de novo com seu e-mail e senha.' : loginMsg(j.erro));
     } else if (j && j.ok === true) {
-      // atualiza com o que está na planilha (data de início e dias já enviados) e redesenha se mudou
+      // atualiza com o que está na planilha (início, dias enviados, onboarding) e redesenha se mudou
       const novos = Array.isArray(j.concluidos) ? j.concluidos : (a.concluidos || []);
-      const mudou = (j.inicio && j.inicio !== a.inicio) || JSON.stringify(novos) !== JSON.stringify(a.concluidos || []);
-      if (mudou) {
-        setAuth({ ...a, nome: j.nome || a.nome, inicio: j.inicio || a.inicio, concluidos: novos });
-        route();
-      }
+      const novo = { ...a, nome: j.nome || a.nome, inicio: j.inicio || a.inicio, concluidos: novos };
+      if (typeof j.perfil === 'boolean') novo.perfil = j.perfil;
+      // Sessão antiga (com senha guardada): troca pela sessão com token e apaga a senha do aparelho
+      if (j.token && !a.token) { novo.token = j.token; delete novo.senha; }
+      const mudou = (j.inicio && j.inicio !== a.inicio) || JSON.stringify(novos) !== JSON.stringify(a.concluidos || [])
+                    || novo.perfil !== a.perfil;
+      setAuth(novo);
+      if (mudou) route();
     }
   } catch (err) { /* sem internet: segue com o que está salvo */ }
 }
@@ -3707,7 +3911,16 @@ function renderBoard() {
   document.getElementById('board-pct').textContent = `${done.length} de 14 dias concluídos`;
 
   // Banner de parabéns quando o desafio terminou
-  document.getElementById('board-congrats').style.display = (todayIdx >= 14) ? 'block' : 'none';
+  document.getElementById('board-congrats').style.display = (done.length >= 14) ? 'block' : 'none';
+  // Chegou no Dia 14 (ou passou) e ainda falta dia: mostra quais
+  const faltamB = document.getElementById('board-faltam');
+  const falta = diasFaltando();
+  if (!adminOn() && todayIdx >= 13 && falta.length) {
+    faltamB.innerHTML = `🏁 Pra concluir o D100, faltam: <strong>${textoDias(falta)}</strong>. Todos já estão liberados — é só tocar no dia aqui embaixo.`;
+    faltamB.style.display = 'block';
+  } else {
+    faltamB.style.display = 'none';
+  }
 
   // CTA do dia atual
   const cta = document.getElementById('board-cta');
@@ -3759,7 +3972,7 @@ function renderBoard() {
 ───────────────────────────────────────────────────── */
 function showView(id) {
   if (id !== 'day-view') { closeAudioPlayer(); pararVideoDoDia(); }   // saiu da Oficina: áudio e vídeo param
-  ['login-view', 'countdown-view', 'welcome-view', 'board-view', 'day-view'].forEach(v => {
+  ['login-view', 'countdown-view', 'onboarding-view', 'welcome-view', 'board-view', 'day-view'].forEach(v => {
     document.getElementById(v).style.display = (v === id) ? 'block' : 'none';
   });
   // O botão flutuante do Lion só aparece na tela da Oficina
@@ -4014,6 +4227,13 @@ function route() {
     return;
   }
   verifySessionSilently();
+
+  // Onboarding: todo aluno responde uma vez (quem já está no desafio responde na próxima abertura)
+  const auO = getAuth();
+  if (auO && auO.perfil === false && !adminOn() && sessionStorage.getItem('d100_onb_depois') !== '1') {
+    showView('onboarding-view');
+    return;
+  }
 
   const idx = getDayIndex();
 
