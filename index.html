@@ -547,6 +547,45 @@
       font-size: 15px; font-weight: 700; transition: opacity .3s, transform .3s; pointer-events: none; max-width: 92vw; text-align: center;
     }
     .toast-selo.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    /* Bônus Plus */
+    .plus-codigo { margin: 8px 0 2px; font-size: 15px; color: #d1d5db; }
+    .plus-codigo b { font-family: 'Outfit', sans-serif; font-size: 20px; color: #fde68a; letter-spacing: .06em; }
+    .plus-lista { margin: 10px 0 0 18px; font-size: 14px; color: #d1d5db; line-height: 1.7; }
+    /* Abertura animada do bônus */
+    .abertura { position: fixed; inset: 0; z-index: 400; display: none; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at center, #2a1458 0%, #0b0716 75%); color: #fff; overflow: hidden; }
+    .abertura.open { display: flex; }
+    .ab-fechar { position: absolute; top: 14px; right: 16px; background: none; border: 0; color: #c4b5fd; font-size: 22px; cursor: pointer; }
+    .ab-titulo { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 8px; text-align: center; }
+    .ab-palco { position: relative; width: min(92vw, 420px); height: min(92vw, 420px); perspective: 900px; }
+    .ab-leao { position: absolute; left: 50%; top: 50%; width: 34%; transform: translate(-50%, -58%); z-index: 2; pointer-events: none;
+      filter: drop-shadow(0 10px 30px rgba(124,58,237,.6)); }
+    .ab-orbita { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(52deg); pointer-events: none; }
+    .abertura.parado .ab-orbita { z-index: 3; } /* parado: itens por cima do leão, todos legíveis */
+    .ab-item { position: absolute; left: 50%; top: 50%; width: 96px; margin: -28px 0 0 -48px; padding: 8px 6px; border-radius: 14px;
+      border: 1px solid rgba(251,191,36,.6); background: rgba(30,18,60,.92); color: #fff; font: 700 12px/1.25 'Outfit', sans-serif;
+      text-align: center; cursor: pointer; pointer-events: none; transform-style: preserve-3d;
+      transform: rotateZ(var(--a)) translateX(min(34vw, 165px)) rotateZ(calc(-1 * var(--a))) rotateX(-52deg); }
+    .ab-item span { display: block; font-size: 20px; margin-bottom: 2px; }
+    @keyframes ab-girar { from { transform: rotateX(52deg) rotateZ(0deg); } to { transform: rotateX(52deg) rotateZ(720deg); } }
+    @keyframes ab-contra { from { transform: rotateZ(var(--a)) translateX(min(34vw, 165px)) rotateZ(calc(-1 * var(--a))) rotateZ(0deg) rotateX(-52deg); }
+                           to { transform: rotateZ(var(--a)) translateX(min(34vw, 165px)) rotateZ(calc(-1 * var(--a))) rotateZ(-720deg) rotateX(-52deg); } }
+    .abertura.girando .ab-orbita { animation: ab-girar 4.2s cubic-bezier(.15,.6,.25,1) forwards; }
+    .abertura.girando .ab-item { animation: ab-contra 4.2s cubic-bezier(.15,.6,.25,1) forwards; }
+    .abertura.parado .ab-item { pointer-events: auto; box-shadow: 0 0 0 2px rgba(251,191,36,.35), 0 8px 24px rgba(0,0,0,.4); }
+    .abertura.parado .ab-item:hover { background: #4c1d95; }
+    .ab-dica { margin-top: 10px; font-size: 14px; color: #c4b5fd; opacity: 0; transition: opacity .4s; }
+    .abertura.parado .ab-dica { opacity: 1; }
+    /* Versão leve (movimento reduzido ou aparelho fraco): itens em grade, sem girar */
+    .abertura.leve .ab-palco { height: auto; perspective: none; display: flex; flex-direction: column; align-items: center; }
+    .abertura.leve .ab-leao { position: static; transform: none; width: 140px; margin-bottom: 12px; }
+    .abertura.leve .ab-orbita { position: static; transform: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
+    .abertura.leve .ab-item { position: static; margin: 0; width: auto; transform: none; }
+    .ab-aviso { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(11,7,22,.75); padding: 20px; }
+    .abertura.aviso-on .ab-aviso { display: flex; }
+    .ab-aviso-card { max-width: 380px; background: var(--bg2); border: 1px solid #fbbf24; border-radius: var(--radius); padding: 22px; text-align: center; }
+    .ab-aviso-card b { font-family: 'Outfit', sans-serif; font-size: 20px; color: #fde68a; }
+    .ab-aviso-card p { margin: 10px 0 16px; font-size: 15px; line-height: 1.6; color: #e5e7eb; }
     #reserva-aviso {
       display: none; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.4);
       color: #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin: 0 0 16px;
@@ -1975,6 +2014,30 @@
 </div>
 
 <div id="toast-selo" class="toast-selo" role="status"></div>
+
+<!-- Abertura do bônus: itens orbitando o leão no foguete; quando param, ficam clicáveis -->
+<div id="abertura-bonus" class="abertura" role="dialog" aria-modal="true" aria-label="Seu bônus foi liberado">
+  <button type="button" class="ab-fechar" data-ab="fechar" aria-label="Fechar">✕</button>
+  <div class="ab-titulo">🎉 Bônus liberado!</div>
+  <div class="ab-palco">
+    <img class="ab-leao" src="lion-foguete.png" alt="">
+    <div class="ab-orbita">
+      <button type="button" class="ab-item" style="--a:0deg" data-ab="parte1"><span>🎬</span>Spider-Man · Parte 1</button>
+      <button type="button" class="ab-item" style="--a:72deg" data-ab="parte2"><span>🎬</span>Spider-Man · Parte 2</button>
+      <button type="button" class="ab-item" style="--a:144deg" data-ab="caderno"><span>📘</span>Caderno de revisão</button>
+      <button type="button" class="ab-item" style="--a:216deg" data-ab="desconto"><span>💸</span>Desconto nas aulas</button>
+      <button type="button" class="ab-item" style="--a:288deg" data-ab="plus"><span>⭐</span>Bônus Plus</button>
+    </div>
+  </div>
+  <div class="ab-dica">Toque em um item</div>
+  <div class="ab-aviso" role="status">
+    <div class="ab-aviso-card">
+      <b>⭐ Você ganhou o Bônus Plus!</b>
+      <p>Indique o D100 com o seu código: a cada pessoa que concluir os 14 dias, você ganha 10% de desconto na próxima renovação do seu plano de aulas comigo.</p>
+      <button type="button" class="btn-submit" data-ab="ok-aviso">Entendi, ver meus bônus</button>
+    </div>
+  </div>
+</div>
 
 <!-- Encerramento: revisão final do Lion -->
 <div id="rev-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rev-titulo">
@@ -3750,6 +3813,7 @@ document.querySelectorAll('#onboarding-view .onb-q[data-campo]').forEach(q => {
   });
 });
 document.getElementById('onb-meta-outro').addEventListener('input', function() { this.classList.remove('invalid'); onbErro(''); });
+document.getElementById('onb-indicacao').addEventListener('input', function() { this.classList.remove('invalid'); onbErro(''); });
 
 document.getElementById('onb-btn').addEventListener('click', async function() {
   const sel = campo => [...document.querySelectorAll(`#onboarding-view .onb-q[data-campo="${campo}"] .ci-opt.sel`)].map(b => b.textContent.trim());
@@ -3782,6 +3846,11 @@ document.getElementById('onb-btn').addEventListener('click', async function() {
     route();
   } else if (j && j.ok === false && (j.erro === 'credenciais' || j.erro === 'inativo' || j.erro === 'expirado')) {
     doLogout(j.erro === 'credenciais' ? 'Sua sessão expirou. Entre de novo com seu e-mail e senha.' : loginMsg(j.erro));
+  } else if (j && j.ok === false && (j.erro === 'codigo_invalido' || j.erro === 'codigo_proprio')) {
+    const campo = document.getElementById('onb-indicacao');
+    campo.classList.add('invalid'); campo.focus();
+    onbErro(j.erro === 'codigo_proprio' ? 'Esse é o seu próprio código 😄 Deixe em branco ou use o código de quem te indicou.'
+                                         : 'Não encontrei esse código. Confira com quem te indicou ou deixe em branco.');
   } else {
     // Planilha fora do ar: não trava o aluno — ele pode tentar de novo ou responder depois
     onbErro('Não consegui salvar agora. Tente de novo em instantes ou toque em "Responder depois".');
@@ -3891,7 +3960,7 @@ function renderBonus() {
     if (e.dm === 'confirmada') dmTexto = 'Conferi sua DM. Valeu! 🙌🏼';
     else if (e.dm === 'avisada') dmTexto = 'Recebi seu aviso! Vou conferir sua DM e confirmar por aqui.';
     else {
-      dmTexto = 'Mande todas as suas frases do desafio na DM do @leaodoingles. Depois toque em "Já mandei".';
+      dmTexto = 'Tire um print desta tela do "Desafio concluído" e mande na minha DM (@leaodoingles) pra gente comemorar juntos! Depois toque em "Já mandei".';
       dmBotoes = '<a class="btn-passo sec" href="https://instagram.com/leaodoingles" target="_blank" rel="noopener">Abrir o Instagram</a>' +
                  '<button type="button" class="btn-passo" data-acao="dm">Já mandei</button>';
     }
@@ -3902,7 +3971,7 @@ function renderBonus() {
               e.revisao ? '' : '<button type="button" class="btn-passo" data-acao="revisao">Colar revisão</button>')}
       ${passo(e.pesquisa, 2, 'Responder a pesquisa final', e.pesquisa ? 'Respondida. Obrigado!' : 'Leva uns 2 minutos.',
               e.pesquisa ? '' : '<button type="button" class="btn-passo" data-acao="pesquisa">Responder</button>')}
-      ${passo(e.dm === 'confirmada', 3, 'Mandar suas frases na DM', dmTexto, dmBotoes)}
+      ${passo(e.dm === 'confirmada', 3, 'Mandar o print na DM', dmTexto, dmBotoes)}
       <div class="bonus-erro" id="bonus-erro"></div>`;
     return;
   }
@@ -3927,8 +3996,92 @@ function renderBonus() {
     <div class="passo ok"><div class="passo-ico">🎬</div><div class="passo-txt"><strong>Análise de cena: Spider-Man (Parte 1)</strong>${parte1.startsWith('<a') ? `<div class="passo-btns">${parte1}</div>` : parte1}</div></div>
     <div class="passo${e.depoimento ? ' ok' : ''}"><div class="passo-ico">🎬</div><div class="passo-txt"><strong>Análise de cena: Spider-Man (Parte 2)</strong>${parte2.startsWith('<a') ? `<div class="passo-btns">${parte2}</div>` : parte2}</div></div>
     <div class="passo"><div class="passo-ico">📘</div><div class="passo-txt"><strong>Seu caderno de revisão</strong>${caderno}</div></div>
+    <div class="passo"><div class="passo-ico">💸</div><div class="passo-txt"><strong>Desconto nas aulas ao vivo</strong><small>Por ter concluído o D100, você tem um desconto especial para começar as aulas comigo, em turma ou individuais. Os valores estão na última página do seu caderno de revisão. É só me chamar no direct do @leaodoingles.</small></div></div>
+    <div class="passo" id="bonus-plus"><div class="passo-ico">⭐</div><div class="passo-txt"><strong>Bônus Plus: indique e ganhe</strong>${htmlBonusPlus()}</div></div>
+    <div class="passo-btns" style="margin-top:6px"><button type="button" class="btn-passo sec" data-acao="abertura">✨ Ver a abertura de novo</button></div>
     <div class="bonus-erro" id="bonus-erro"></div>`;
+  carregarBonusPlus(false);
+  abrirAberturaSeNova();
 }
+
+/* ── Bônus Plus (indicação) ── */
+let _plus = null, _plusQuando = 0;
+const TEXTO_PLUS = 'A cada pessoa que entrar no D100 com o seu código e concluir os 14 dias, você ganha 10% de desconto na próxima renovação do seu plano de aulas comigo.';
+function htmlBonusPlus() {
+  if (!_plus) return `<small>${TEXTO_PLUS}</small><small>Carregando seu código…</small>`;
+  const st = { 'em andamento': '⏳ fazendo o desafio', 'concluiu': '✅ concluiu — seu desconto está garantido', 'não conta': '— não conta como indicação' };
+  const lista = (_plus.indicacoes || []).map(i => `<li>${esc(i.nome)}: ${st[i.status] || esc(i.status)}${i.usada ? ' (desconto já usado)' : ''}</li>`).join('');
+  return `<small>${TEXTO_PLUS}</small>
+    <div class="plus-codigo">Seu código: <b>${esc(_plus.codigo)}</b></div>
+    <div class="passo-btns"><button type="button" class="btn-passo" data-acao="convite">Copiar convite</button></div>
+    ${lista ? `<ul class="plus-lista">${lista}</ul>` : '<small>Quem você indicar aparece aqui, com o andamento.</small>'}`;
+}
+async function carregarBonusPlus(forcar) {
+  if (!forcar && _plus && Date.now() - _plusQuando < 30000) return;
+  try {
+    const j = await apiAluno('indicacoes');
+    if (j && j.ok) {
+      _plus = j; _plusQuando = Date.now();
+      const alvo = document.querySelector('#bonus-plus .passo-txt');
+      if (alvo) alvo.innerHTML = '<strong>Bônus Plus: indique e ganhe</strong>' + htmlBonusPlus();
+    }
+  } catch (e) { /* sem Bônus Plus agora: o resto do cartão continua */ }
+}
+function textoConvite() {
+  const link = _plus && _plus.link ? ` ${_plus.link}` : ' (procura o @leaodoingles no Instagram)';
+  return `Fiz o D100 do Leão do Inglês: em 14 dias criei mais de 100 frases em inglês sobre a minha própria vida! 🦁 ` +
+         `Se quiser fazer também, entra por aqui${link} e, no primeiro acesso, coloca o meu código: ${_plus ? _plus.codigo : ''}`;
+}
+
+/* ── Abertura animada do bônus (uma vez por aparelho; dá pra rever) ── */
+function chaveAbertura() { return 'd100_abertura:' + emailAtual(); }
+function abrirAberturaSeNova() {
+  let vista = null;
+  try { vista = localStorage.getItem(chaveAbertura()); } catch (e) {}
+  if (!vista) abrirAbertura();
+}
+function abrirAbertura() {
+  try { localStorage.setItem(chaveAbertura(), '1'); } catch (e) {}
+  const ov = document.getElementById('abertura-bonus');
+  const leve = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)
+            || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+  ov.classList.remove('girando', 'parado', 'leve', 'aviso-on');
+  ov.classList.toggle('leve', !!leve);
+  ov.dataset.primeiroClique = '1';
+  void ov.offsetWidth; // reinicia a animação
+  ov.classList.add('open');
+  if (leve) ov.classList.add('parado');
+  else {
+    ov.classList.add('girando');
+    clearTimeout(ov._t);
+    ov._t = setTimeout(() => { ov.classList.remove('girando'); ov.classList.add('parado'); }, 4300);
+  }
+}
+function fecharAbertura() { document.getElementById('abertura-bonus').classList.remove('open', 'aviso-on'); }
+const ALVO_ABERTURA = { parte1: 0, parte2: 1, caderno: 2, desconto: 3, plus: 4 };
+function irParaItemBonus(item) {
+  fecharAbertura();
+  const passos = document.querySelectorAll('#bonus-card .passo');
+  const alvo = passos[ALVO_ABERTURA[item]] || document.getElementById('bonus-card');
+  if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+document.getElementById('abertura-bonus').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-ab]');
+  if (!b) return;
+  const ov = document.getElementById('abertura-bonus');
+  const acao = b.dataset.ab;
+  if (acao === 'fechar') return fecharAbertura();
+  if (acao === 'ok-aviso') { ov.classList.remove('aviso-on'); return irParaItemBonus(ov.dataset.destino || 'plus'); }
+  if (!ov.classList.contains('parado')) return; // ainda girando
+  if (ov.dataset.primeiroClique === '1') {      // 1º clique: aviso do Bônus Plus
+    ov.dataset.primeiroClique = '0';
+    ov.dataset.destino = acao;
+    ov.classList.add('aviso-on');
+    return;
+  }
+  irParaItemBonus(acao);
+});
 
 // Manda um passo pra planilha e redesenha o cartão com o status novo
 async function enviarPassoEncerramento(acao, dados, erroEl, botao, textoBotao) {
@@ -3986,6 +4139,13 @@ document.getElementById('bonus-card').addEventListener('click', async (ev) => {
     abrirModal('pesq-modal');
   } else if (acao === 'depoimento') abrirModal('dep-modal');
   else if (acao === 'dm') await enviarPassoEncerramento('dm_enviada', {}, document.getElementById('bonus-erro'), b, 'Já mandei');
+  else if (acao === 'abertura') abrirAbertura();
+  else if (acao === 'convite' && _plus) {
+    const t = textoConvite();
+    const ok = () => { b.textContent = 'Convite copiado! ✓'; setTimeout(() => { b.textContent = 'Copiar convite'; }, 2500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(() => {});
+    else { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }
+  }
 });
 
 document.getElementById('rev-enviar').addEventListener('click', async function() {
